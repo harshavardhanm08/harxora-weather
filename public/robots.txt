@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://harxora-weather.harshas.workers.dev/sitemap.xml
