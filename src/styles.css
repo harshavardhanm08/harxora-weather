@@ -11,20 +11,23 @@
 
 * { box-sizing: border-box; }
 
-html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html, body { margin: 0; padding: 0; overflow-x: hidden; overflow-x: clip; max-width: 100%; }
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background: var(--navy);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100dvh;
   -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', sans-serif; }
+img, svg { max-width: 100%; }
 
 /* ---------- Animated sky ---------- */
-.bg { position: fixed; inset: 0; overflow: hidden; z-index: 0; background: radial-gradient(1200px 700px at 70% -10%, #0b1530 0%, var(--navy) 60%); }
+.bg { position: fixed; inset: 0; overflow: hidden; overflow: clip; contain: paint; z-index: 0; pointer-events: none; background: radial-gradient(1200px 700px at 70% -10%, #0b1530 0%, var(--navy) 60%); }
 .bg-clear-day, .bg-partly-day { background: radial-gradient(1100px 650px at 78% -12%, #123a5e 0%, #081226 55%, var(--navy) 100%); }
 .bg-rain, .bg-thunder, .bg-cloudy { background: radial-gradient(1100px 650px at 70% -10%, #101a33 0%, #060b1a 60%, var(--navy) 100%); }
 .bg-fog { background: linear-gradient(180deg, #131c30 0%, #0a1020 55%, var(--navy) 100%); }
@@ -51,7 +54,7 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
 .bg-cloud-1 { top: 10%; left: -8%; }
 .bg-cloud-2 { top: 24%; left: 38%; animation-duration: 95s; animation-delay: -30s; transform: scale(1.25); }
 .bg-cloud-3 { top: 4%; left: 66%; animation-duration: 80s; animation-delay: -55s; }
-.bg-fog {
+.bg > .bg-fog {
   position: absolute; inset: 35% -10% 0;
   background: linear-gradient(180deg, transparent, rgba(203, 213, 235, 0.14) 45%, rgba(203, 213, 235, 0.05));
   filter: blur(18px);
@@ -68,7 +71,10 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
 }
 
 /* ---------- Layout ---------- */
-.page { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; padding: 28px 22px 36px; }
+.page {
+  position: relative; z-index: 1; max-width: 1320px; margin: 0 auto;
+  padding: max(28px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right)) max(36px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+}
 .glass {
   background: linear-gradient(150deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.04));
   border: 1px solid var(--card-border);
@@ -118,7 +124,7 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
   position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 20;
   margin: 0; padding: 8px; list-style: none; border-radius: 20px;
   background: linear-gradient(160deg, rgba(17, 26, 48, 0.97), rgba(10, 15, 32, 0.97));
-  max-height: 340px; overflow-y: auto;
+  max-height: 340px; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 .search-results li {
   display: flex; justify-content: space-between; gap: 14px; align-items: baseline;
@@ -148,7 +154,9 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
 @keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 
 /* ---------- Main grid ---------- */
-.layout { display: grid; grid-template-columns: 1.05fr 1fr; gap: 20px; transition: opacity 0.25s ease; }
+.layout { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 20px; transition: opacity 0.25s ease; }
+.layout, .topbar { width: 100%; min-width: 0; }
+.layout > *, .details-grid > * { min-width: 0; max-width: 100%; }
 .layout.is-refreshing { opacity: 0.72; }
 .hero { min-height: 320px; }
 .hero-place { margin: 0; font-size: 0.82rem; letter-spacing: 0.16em; text-transform: uppercase; color: #67e8f9; font-weight: 600; }
@@ -159,7 +167,7 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
 .hero-sub { margin: 7px 0 0; color: var(--muted); font-size: 1.02rem; }
 
 .hourly-card, .details-grid { grid-column: 1 / -1; }
-.hourly-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; }
+.hourly-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 .hour {
   flex: 0 0 86px; display: flex; flex-direction: column; align-items: center; gap: 5px;
   padding: 13px 6px 10px; border-radius: 18px;
@@ -185,7 +193,7 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
   background: linear-gradient(90deg, var(--cyan), #fbbf24);
 }
 
-.details-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.details-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
 .detail-card { padding: 20px 22px; }
 .detail-card .card-label { margin-bottom: 8px; }
 .detail-value { margin: 0; font-size: 1.75rem; font-weight: 700; }
@@ -196,21 +204,77 @@ h1, h2, h3, .hero-temp, .detail-value { font-family: 'Space Grotesk', 'Inter', s
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .layout { grid-template-columns: 1fr; }
-  .details-grid { grid-template-columns: repeat(2, 1fr); }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .details-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .search-wrap { order: 3; flex-basis: 100%; max-width: none; }
 }
 @media (max-width: 520px) {
-  .page { padding: 18px 14px 28px; }
+  .page {
+    padding: max(18px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  }
   .card { padding: 20px; }
+  /* Lighter, more opaque glass: many large backdrop blurs glitch/jank on iOS Safari */
+  .glass {
+    background: linear-gradient(150deg, rgba(23, 34, 62, 0.82), rgba(13, 20, 42, 0.78));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32);
+  }
+  .search-results { background: linear-gradient(160deg, rgba(17, 26, 48, 0.98), rgba(10, 15, 32, 0.98)); }
+  /* Smaller background glows/clouds: less GPU load, nothing to spill sideways */
+  .bg-glow-cyan { width: 360px; height: 360px; left: -150px; top: -170px; }
+  .bg-glow-violet { width: 380px; height: 380px; right: -170px; bottom: -200px; }
+  .bg-glow { filter: blur(64px); }
+  .bg-cloud { width: 260px; height: 72px; }
+  .bg-sun { width: 110px; height: 110px; }
+  .bg-moon { width: 60px; height: 60px; }
+
+  /* Topbar: brand + toggle share row 1, search full-width row 2 */
+  .topbar { gap: 12px; margin-bottom: 18px; }
+  .brand { gap: 10px; min-width: 0; }
+  .brand-mark { width: 36px; height: 36px; flex: none; }
+  .brand h1 { font-size: 1.18rem; white-space: nowrap; }
   .brand p { display: none; }
+  .units-toggle { padding: 4px 8px; gap: 2px; flex: none; }
+  .units-toggle button { min-width: 40px; min-height: 40px; padding: 6px; }
+  .search-wrap { flex: 1 1 100%; }
+  .search-box { padding: 6px 6px 6px 16px; }
+  .locate-btn { width: 42px; height: 42px; flex: none; }
+  .search-results li { min-height: 44px; align-items: center; }
+  .place-name, .place-meta { min-width: 0; overflow-wrap: anywhere; }
+
+  .banner { align-items: flex-start; padding: 13px 16px; }
+  .banner button { flex: none; min-height: 40px; }
+
+  /* Hero: temp + icon must fit 320-390px without squeezing/overlap */
   .hero { min-height: 0; }
-  .day-row { grid-template-columns: 46px 34px 36px 1fr 36px 38px; gap: 7px; }
-  .details-grid { gap: 14px; }
-  .detail-value { font-size: 1.45rem; }
+  .hero-place, .hero-time, .hero-condition, .hero-sub { overflow-wrap: anywhere; }
+  .hero-main { gap: 4px; }
+  .hero-temp { font-size: clamp(4.2rem, 19vw, 5.6rem); min-width: 0; }
+  .hero-main svg { width: clamp(84px, 27vw, 112px); height: auto; flex: 0 1 auto; min-width: 0; }
+  .hero-condition { font-size: 1.35rem; }
+  .hero-sub { font-size: 0.98rem; }
+
+  .hour { flex-basis: 80px; }
+
+  /* 7-day rows: fixed columns tightened so the temp bar keeps real width */
+  .day-row { grid-template-columns: 44px 30px 34px minmax(28px, 1fr) 34px 36px; gap: 6px; font-size: 0.94rem; }
+  .day-row svg { width: 28px; height: 28px; justify-self: center; }
+  .day-rain { font-size: 0.78rem; }
+
+  .details-grid { gap: 12px; }
+  .detail-card { padding: 16px; }
+  .detail-value { font-size: clamp(1.18rem, 5.6vw, 1.45rem); line-height: 1.15; overflow-wrap: anywhere; }
+  .detail-note { font-size: 0.84rem; overflow-wrap: anywhere; }
+  .footer { overflow-wrap: anywhere; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bg-sun, .bg-cloud, .bg-fog, .bg-flash, .skeleton::after, .spinner { animation: none; }
   .layout { transition: none; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass { background: linear-gradient(150deg, rgba(23, 34, 62, 0.92), rgba(13, 20, 42, 0.9)); }
 }
